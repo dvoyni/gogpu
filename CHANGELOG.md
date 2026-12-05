@@ -84,6 +84,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`Window.SurfaceFormat`, and a surface format the surface offers** (@dvoyni). The first surface takes the first of
+  BGRA8Unorm and RGBA8Unorm its capabilities offer, not BGRA8Unorm always, so a surface that offers no BGRA8, as
+  Android's Vulkan never does, configures RGBA8Unorm. gogpu's own pipelines and `RenderToImage` follow it, those built
+  in another format before the first surface made again; a later surface that does not offer it fails its
+  `NewWindow`. `Window.SurfaceFormat` answers it, for hosts that build pipelines for the window.
 - **Windows: input method (IME) support (IMM32)**, based on #462 by @besmpl. `App` implements `gpucontext.IMEController`:
   composition start, update and end reach `EventSource.OnIMEComposition*` with the preedit and UTF-8 byte-offset cursor
   and selection ranges, cancel and disable arrive through the optional `gpucontext.IMEEventSource`, and
