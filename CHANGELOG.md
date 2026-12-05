@@ -84,6 +84,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Android: a surface that comes and goes with the native window, and the app lifecycle** (@dvoyni). The window
+  opens with no surface; `PumpEvents` makes it when the activity has a native window, calling `OnSurfaceAvailable`, and
+  releases it when Android takes the window back, calling `OnSurfaceDestroyed`, while `onNativeWindowDestroyed` waits
+  for the release, at most about 2 s. `onStop` and `onStart` move `App.Lifecycle` through `AppSuspending` to
+  `AppSuspended` and through `AppResuming` back to `AppRunning`, calling `OnSuspended` and `OnResumed`, and
+  `onLowMemory` calls `OnMemoryWarning`. These events travel on a queue that never drops them. `BeginFrame` answers
+  `ok=false` and no error for a window with no surface. Desktop platforms are unchanged.
 - **`Window.SurfaceFormat`, and a surface format the surface offers** (@dvoyni). The first surface takes the first of
   BGRA8Unorm and RGBA8Unorm its capabilities offer, not BGRA8Unorm always, so a surface that offers no BGRA8, as
   Android's Vulkan never does, configures RGBA8Unorm. gogpu's own pipelines and `RenderToImage` follow it, those built
@@ -209,6 +216,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A surface that offers no Opaque alpha mode** (@dvoyni). An opaque window asked for Opaque whatever its surface
+  offered, so a surface offering Inherit alone, as a Mali-G52's on Android does, failed every configure and drew
+  nothing. It now takes Inherit there, and the native window's own opacity decides.
 - **Windows: startup on systems older than Windows 10 1607** (#472, @unxed). `user32!GetDpiForWindow` does not
   exist there, and the lazy call panicked at the first window. The export is now probed once, and the screen DPI
   (`GetDeviceCaps(LOGPIXELSX)`) is the fallback for every call site.
